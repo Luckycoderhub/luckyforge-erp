@@ -50,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
         );
 
         View::composer('*', function ($view) {
+            if (str_starts_with($view->name(), 'preview.') || $view->name() === 'auth.login') {
+                return;
+            }
             static $company = null;
             if ($company === null) {
                 $company = (class_exists(CompanySetting::class) && Schema::hasTable('company_settings'))

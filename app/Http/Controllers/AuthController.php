@@ -18,12 +18,9 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $demoUsers = app()->environment('local', 'testing') ? \App\Models\User::with('roles')
-            ->orderBy('id')
-            ->limit(8)
-            ->get() : collect();
+        $profiles = app(\App\Services\DemoWorkspace::class)->open() ? \App\Services\DemoCatalog::profiles() : [];
 
-        return view('auth.login', compact('demoUsers'));
+        return view('auth.login', compact('profiles'));
     }
 
     /**
@@ -35,6 +32,11 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
+
+        $email = strtolower($credentials['email']);
+        if (str_ends_with($email, '@demo.example')) {
+            return app(PreviewController::class)->authenticate($request, substr($email, 0, -strlen('@demo.example')), $credentials['password']);
+        }
 
         $remember = $request->boolean('remember');
 

@@ -501,7 +501,7 @@ class AuthAndRbacTest extends TestCase
         $this->assertDatabaseHas('warehouse_locations', ['code' => 'TEST-BIN-01']);
     }
 
-    public function test_login_screen_renders_demo_profiles_and_quick_access(): void
+    public function test_login_screen_never_lists_staff_for_quick_access(): void
     {
         $demoStaff = User::factory()->create([
             'name' => 'Demo Testing Persona',
@@ -511,9 +511,9 @@ class AuthAndRbacTest extends TestCase
 
         $response = $this->get(route('login'));
         $response->assertStatus(200);
-        $response->assertSee('Quick Sign-In by Role');
-        $response->assertSee('Demo Testing Persona');
-        $response->assertSee('demo.persona@erp.local');
+        $response->assertDontSee('Quick Sign-In by Role');
+        $response->assertDontSee('Demo Testing Persona');
+        $response->assertDontSee('demo.persona@erp.local');
     }
 
     public function test_admin_can_impersonate_staff_user(): void

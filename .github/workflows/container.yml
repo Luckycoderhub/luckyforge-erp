@@ -87,6 +87,31 @@ jobs:
           sleep 12
           check_up
           if docker logs web 2>&1 | grep 'AH00534'; then exit 1; fi
+          # Production defaults must never expose the public demo.
+          if grep -q 'Interactive Demo' "$RUNNER_TEMP/login"; then exit 1; fi
+
+          export PORT=$(shuf -i 30001-39000 -n 1)
+          base="http://127.0.0.1:$PORT"
+          docker run -d --name preview --network smoke -p "127.0.0.1:$PORT:$PORT" \
+            -e PORT -e APP_KEY -e APP_URL="$base" -e LOG_CHANNEL=stderr \
+            -e DB_CONNECTION=mysql -e DB_HOST=mysql -e DB_DATABASE=erp -e DB_USERNAME=erp -e DB_PASSWORD \
+            -e DEMO_MODE=true -e DEMO_LOGIN_ENABLED=true -e DEMO_READ_ONLY=true luckyforge
+          curl --retry 30 --retry-delay 2 --retry-all-errors -fsS "$base/up" -o /dev/null
+          docker exec --user www-data preview php artisan luckyforge:demo-setup
+          jar="$RUNNER_TEMP/cookies"
+          curl -fsS -c "$jar" "$base/login" > "$RUNNER_TEMP/roles"
+          grep -q 'Interactive Demo' "$RUNNER_TEMP/roles"
+          token=$(sed -n 's/.*name="csrf-token" content="\([^"]*\)".*/\1/p' "$RUNNER_TEMP/roles")
+          test -n "$token"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -b "$jar" -d role=admin "$base/preview/enter")
+          test "$status" = 419
+          curl -fsS -b "$jar" -c "$jar" -d "role=admin&_token=$token" "$base/preview/enter" -o /dev/null
+          curl -fsS -b "$jar" "$base/preview/workspace" > "$RUNNER_TEMP/workspace"
+          grep -q 'Admin Demo dashboard' "$RUNNER_TEMP/workspace"
+          test "$(curl -sS -b "$jar" -o /dev/null -w '%{http_code}' "$base/admin/users")" = 403
+
       - name: Inspect failure
         if: failure()
-        run: docker logs web || true
+        run: |
+          docker logs web || true
+          docker logs preview || true

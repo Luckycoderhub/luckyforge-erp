@@ -36,9 +36,34 @@ The sales order brings allocated stock, service charges, dispatch records and in
 | People and projects | Organize departments, attendance, payroll, tasks and project milestones. |
 | Administration | Assign roles, manage document settings and customize navigation. |
 
+## Interactive demo
+
+[Open the LuckyForge ERP login](https://luckyforge-erp-production.up.railway.app/login) · [Enable the isolated demo on Railway](docs/railway.md#enable-the-recruiter-demo)
+
+The role picker appears only after the operator enables demo login and the isolated data passes verification. Select a card to enter, or expand **Credentials** to copy its public email and password. Use **Switch Role** to compare workspaces and **Exit Demo** to end the session.
+
+The demo uses fictional records from Violet Works, a manufacturer in Pune and Nashik. Start in Production Manager to review batches, follow a cabinet order under Sales Manager, then open Invoices to see settlement status. All demo views are read-only. The public password is `Demo@123` for the accounts below. It grants no staff access.
+
+| Demo profile | Email | First view |
+| --- | --- | --- |
+| Admin Demo | admin@demo.example | Work orders and all demo reports |
+| Production Manager | production@demo.example | Production batches |
+| Inventory Clerk | inventory@demo.example | Stock value |
+| Purchasing Officer | purchase@demo.example | Supplier orders |
+| Sales Manager | sales@demo.example | Customer orders |
+| HR Manager | hr@demo.example | Shift attendance |
+| Warehouse Manager | warehouse@demo.example | Dispatches |
+| Project Manager | projects@demo.example | Project milestones |
+| Quality Inspector | quality@demo.example | Warranty claims |
+| Sales Representative | rep@demo.example | Sales pipeline |
+| Security Guard | security@demo.example | Gate passes |
+
+The preview has its own SQLite accounts and reporting tables. It uses the application's role definitions to limit the available reports. Admin Demo is a separate overview identity. Staff administration, account changes, exports, messages and transactions are unavailable.
+
+
 ## Run locally
 
-Use PHP 8.2 or later with SQLite, Composer 2, Node.js 22.12+ and npm. Start in an empty directory.
+Use PHP 8.2 or later with PDO SQLite, Composer 2, Node.js 22.12+ and npm. Start in an empty directory.
 
 ```sh
 git clone https://github.com/Luckycoderhub/luckyforge-erp.git
@@ -52,7 +77,7 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1
 ```
 
-Open [the local login page](http://127.0.0.1:8000/login) and select the system administrator demo profile. Demo accounts have shared passwords. Keep this instance on your own machine and use a fresh database. For a blank installation, run `php artisan migrate` followed by `php artisan luckyforge:admin` instead of seeding.
+For the development seed only, sign in at [the local login page](http://127.0.0.1:8000/login) with `admin@enterprise.local` and `password`. Keep the seeded instance on your own machine. For a blank installation, run `php artisan migrate` followed by `php artisan luckyforge:admin` instead of seeding. The public demo uses a separate [setup command](docs/railway.md#enable-the-recruiter-demo).
 
 ## Architecture
 

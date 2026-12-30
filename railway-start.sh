@@ -7,4 +7,7 @@ mkdir -p storage/app/public storage/app/private storage/logs storage/framework/c
 chown -R www-data:www-data storage bootstrap/cache
 [ -L public/storage ] || php artisan storage:link
 su -s /bin/sh www-data -c 'php artisan migrate --force'
+if [ "${DEMO_MODE:-false}" = true ]; then
+    su -s /bin/sh www-data -c 'php artisan luckyforge:demo-setup' || echo "Demo unavailable. Staff sign-in remains active." >&2
+fi
 exec apache2-foreground

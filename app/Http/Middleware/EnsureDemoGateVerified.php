@@ -12,7 +12,12 @@ class EnsureDemoGateVerified
     public function handle(Request $request, Closure $next): Response
     {
         if (
-            $request->user()
+            $request->routeIs('preview.*')
+            || ($request->routeIs('logout') && $request->session()->has('preview_handle'))
+            || ($request->routeIs('login') && app(\App\Services\DemoWorkspace::class)->open())
+            || ($request->routeIs('login.submit') && is_string($request->input('email'))
+                && str_ends_with(strtolower($request->input('email')), '@demo.example'))
+            || $request->user()
             || in_array($request->route()?->getName(), [
                 'demo.register',
                 'demo.store',
