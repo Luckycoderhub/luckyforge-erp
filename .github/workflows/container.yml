@@ -14,7 +14,29 @@ jobs:
         with:
           persist-credentials: false
       - name: Build production image
-        run: docker build -t luckyforge .
+        run: |
+          docker build -t luckyforge .
+          docker run --rm luckyforge sh -ec '
+            dpkg-query -W apache2 apache2-bin
+            php -v
+            ls -l /etc/apache2/mods-enabled/mpm_*
+            apache2ctl configtest
+            apache2ctl -M
+            grep -E "^[[:space:]]*DocumentRoot /var/www/html/public$" /etc/apache2/sites-enabled/000-default.conf
+          '
+      - name: Reproduce and repair conflicting MPM configuration
+        run: |
+          docker run --rm luckyforge sh -ec '
+            cd /etc/apache2
+            ln -s ../mods-available/mpm_event.load mods-enabled/mpm_event.load
+            if apache2ctl configtest > /tmp/conflict 2>&1; then exit 1; fi
+            grep "AH00534" /tmp/conflict
+            ln -s ../mods-available/mpm_worker.load mods-enabled/mpm_worker.load
+            cp mods-available/mpm_event.load conf-enabled/extra.conf
+            cd /var/www/html
+            sh configure-apache.sh
+            apache2ctl -M
+          '
       - name: Start an isolated MySQL instance and verify the web service
         shell: bash
         run: |
@@ -30,20 +52,41 @@ jobs:
           done
           export APP_KEY="base64:$(openssl rand -base64 32)"
           export DB_PASSWORD="$MYSQL_PASSWORD"
-          docker run -d --name web --network smoke -p 127.0.0.1:8080:8080 \
-            -e PORT=8080 -e APP_KEY -e APP_URL=http://localhost:8080 -e LOG_CHANNEL=stderr \
+          export PORT=$(shuf -i 10000-30000 -n 1)
+          base="http://127.0.0.1:$PORT"
+          docker run -d --name web --network smoke -p "127.0.0.1:$PORT:$PORT" \
+            -e PORT -e APP_KEY -e APP_URL="$base" -e RAILWAY_ENVIRONMENT_NAME=production -e LOG_CHANNEL=stderr \
             -e DB_CONNECTION=mysql -e DB_HOST=mysql -e DB_DATABASE=erp -e DB_USERNAME=erp -e DB_PASSWORD \
             -v uploads:/var/www/html/storage/app luckyforge
           for i in {1..60}; do
-            if curl -fsS http://localhost:8080/up >/dev/null; then break; fi
+            if curl -fsS "$base/up" >/dev/null; then break; fi
             if [[ $(docker inspect -f '{{.State.Running}}' web) != true ]]; then break; fi
             sleep 2
           done
-          curl -fsS http://localhost:8080/up >/dev/null
-          curl -fsS http://localhost:8080/login > "$RUNNER_TEMP/login"
+          check_up() {
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/up")" = 200
+            test "$(docker inspect -f '{{.State.Running}}:{{.RestartCount}}' web)" = true:0
+          }
+          check_up
+          docker exec web apache2ctl configtest
+          modules=$(docker exec web apache2ctl -M)
+          echo "$modules"
+          test "$(awk '$1 ~ /^mpm_/ { print $1 }' <<< "$modules")" = mpm_prefork_module
+          docker exec web grep -Fx "Listen 0.0.0.0:$PORT" /etc/apache2/ports.conf
+          docker exec web grep -F "<VirtualHost *:$PORT>" /etc/apache2/sites-enabled/000-default.conf
+          curl -fsS "$base/login" > "$RUNNER_TEMP/login"
           grep -q 'LuckyForge ERP' "$RUNNER_TEMP/login"
           if grep -q 'quickLogin' "$RUNNER_TEMP/login"; then exit 1; fi
+          for ext in css js; do
+            asset=$(grep -Eo "/build/assets/[[:alnum:]_.-]+[.]$ext" "$RUNNER_TEMP/login" | sort -u | head -1)
+            test -n "$asset"
+            curl -fsS "$base$asset" -o "$RUNNER_TEMP/$ext" -w '%{content_type}' | grep -Ei 'text/css|javascript'
+            test -s "$RUNNER_TEMP/$ext"
+          done
           docker exec web php artisan migrate:status
+          sleep 12
+          check_up
+          if docker logs web 2>&1 | grep 'AH00534'; then exit 1; fi
       - name: Inspect failure
         if: failure()
         run: docker logs web || true

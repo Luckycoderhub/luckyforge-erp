@@ -22,4 +22,5 @@ RUN npm run build
 
 FROM backend
 COPY --from=frontend /src/public/build public/build
+RUN sh configure-apache.sh
 CMD ["sh", "railway-start.sh"]
