@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (!Schema::hasTable('tax_rates')) {
+            Schema::create('tax_rates', function (Blueprint $table) {
+                $table->id();
+                $table->string('name', 64);                        // e.g. "GST 18%", "GST 12%", "GST 0% (Exempt)"
+                $table->string('code', 32)->unique();              // e.g. "GST_18", "GST_12", "GST_0"
+                $table->decimal('rate', 5, 2);                     // e.g. 18.00
+                $table->decimal('cgst_rate', 5, 2)->default(0.00); // 9.00
+                $table->decimal('sgst_rate', 5, 2)->default(0.00); // 9.00
+                $table->decimal('igst_rate', 5, 2)->default(0.00); // 18.00
+                $table->text('description')->nullable();
+                $table->boolean('is_default')->default(false);
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tax_rates');
+    }
+};

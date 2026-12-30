@@ -1,0 +1,725 @@
+/* ==========================================================================
+   DYNAMIC VISUAL ENGINE (5 INTERCHANGEABLE DESIGN STYLES)
+
+   Supported Styles:
+   1. 'classic' - Classic Corporate (Default Clean Production Baseline)
+   2. 'glass'   - Glassmorphism (Frosted Glass & Translucent Luminous Depth)
+   3. 'clay'    - Claymorphism (Soft 3D Tactile Depth & Extruded Buttons)
+   4. 'bento'   - Bento Grid UI (Modular Asymmetric Tiles with Indigo Glows)
+   5. 'swiss'   - Swiss / Editorial UI (International Typographic Functionalism)
+
+   HOW TO ADD A SIXTH STYLE:
+   1. Define a new [data-style="<name>"] block in resources/css/styles/tokens.css
+      supplying all 24 standard tokens (--erp-body-bg, --erp-card-bg, --erp-card-border, etc.).
+   2. Add any unique micro-interactions or typography rules in resources/css/styles/components.css.
+   3. Add the style key to the VALID_STYLES array in config/erp.php, app.blade.php, and app.js.
+   4. Add the option/preview tile into the style picker in resources/views/components/header.blade.php.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --width-18: 4.5rem;
+    --spacing-18: 4.5rem;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Load Modular Style Engine Partials */
+@import "./styles/tokens.css";
+@import "./styles/components.css";
+@import "./styles/print.css";
+
+/* ==========================================================================
+   LEGACY THEME COMPATIBILITY BRIDGE (data-theme fallback)
+   ========================================================================== */
+:root,
+html,
+html[data-theme="classic"] {
+    --erp-bg: #f8fafc;
+    --erp-sidebar: #0f172a;
+    --erp-card: #ffffff;
+    --erp-card-border: #e2e8f0;
+    --erp-header: #ffffff;
+    --erp-text: #0f172a;
+    --erp-text-secondary: #334155;
+    --erp-text-muted: #64748b;
+    --erp-input-bg: #ffffff;
+    --erp-input-border: #cbd5e1;
+    --erp-input-focus: #4f46e5;
+    --erp-hover: #f1f5f9;
+    --erp-table-header: #f8fafc;
+}
+
+html[data-theme="glass"] {
+    --erp-bg: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #090d16 60%, #020617 100%);
+    --erp-sidebar: rgba(15, 23, 42, 0.75);
+    --erp-card: rgba(15, 23, 42, 0.62);
+    --erp-card-border: rgba(255, 255, 255, 0.12);
+    --erp-header: rgba(15, 23, 42, 0.7);
+    --erp-text: #f8fafc;
+    --erp-text-secondary: #cbd5e1;
+    --erp-text-muted: #94a3b8;
+    --erp-input-bg: rgba(15, 23, 42, 0.6);
+    --erp-input-border: rgba(255, 255, 255, 0.18);
+    --erp-input-focus: #818cf8;
+    --erp-hover: rgba(255, 255, 255, 0.08);
+    --erp-table-header: rgba(15, 23, 42, 0.4);
+}
+
+html[data-theme="dark"],
+html.dark {
+    --erp-bg: #090d16;
+    --erp-sidebar: #030712;
+    --erp-card: #111827;
+    --erp-card-border: #1f2937;
+    --erp-header: #0b0f19;
+    --erp-text: #f3f4f6;
+    --erp-text-secondary: #d1d5db;
+    --erp-text-muted: #9ca3af;
+    --erp-input-bg: #030712;
+    --erp-input-border: #374151;
+    --erp-input-focus: #818cf8;
+    --erp-hover: #1f2937;
+    --erp-table-header: #0b0f19;
+}
+
+/* ==========================================================================
+   SEARCHABLE SELECT / COMBOBOX COMPONENT
+   ========================================================================== */
+.searchable-select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.searchable-select-trigger {
+    border: 1px solid var(--erp-input-border) !important;
+    background-color: var(--erp-input-bg) !important;
+    color: var(--erp-text) !important;
+    outline: none;
+    user-select: none;
+    text-align: left;
+}
+
+.searchable-select-trigger:focus-visible,
+.searchable-select-trigger:focus {
+    border-color: var(--erp-input-focus, var(--erp-accent)) !important;
+    box-shadow: 0 0 0 2px var(--erp-ring) !important;
+}
+
+.searchable-select-dropdown {
+    position: fixed !important;
+    z-index: 99999 !important;
+    box-sizing: border-box;
+    border: 1px solid var(--erp-input-border) !important;
+    background-color: var(--erp-surface-solid) !important;
+    color: var(--erp-text) !important;
+    box-shadow: var(--erp-shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.35));
+}
+
+[data-style="glass"] .searchable-select-dropdown {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background-color: rgba(15, 23, 42, 0.94) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.searchable-select-option {
+    color: var(--erp-text) !important;
+    transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.searchable-select-option:hover,
+.searchable-select-option.is-highlighted {
+    background-color: rgba(99, 102, 241, 0.15) !important;
+    color: #818cf8 !important;
+}
+
+.searchable-select-option.is-selected {
+    font-weight: 600;
+    color: #818cf8 !important;
+    background-color: rgba(99, 102, 241, 0.22) !important;
+}
+
+.searchable-select-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.searchable-select-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.searchable-select-list::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 9999px;
+}
+
+/* ==========================================================================
+   USEANIMATIONS LOTTIE ICON SYSTEM
+   ========================================================================== */
+[data-useanimation] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    line-height: 1;
+    overflow: hidden;
+    position: relative;
+    pointer-events: inherit;
+}
+
+[data-useanimation] svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    overflow: visible;
+}
+
+[data-useanimation] svg path[stroke^='rgb']:not([stroke='rgb(255,255,255)']),
+[data-useanimation] svg path[stroke^='#']:not([stroke='#ffffff']):not([stroke='#fff']),
+[data-useanimation] svg path:not([stroke='none']):not([stroke='']):not([stroke^='rgba(255,255,255']),
+[data-useanimation] svg line,
+[data-useanimation] svg circle:not([fill^='#']):not([fill^='rgb']),
+[data-useanimation] svg rect:not([fill^='#']):not([fill^='rgb']) {
+    stroke: currentColor !important;
+}
+
+[data-useanimation] svg path[fill='rgb(0,0,0)'],
+[data-useanimation] svg path[fill='#000000'],
+[data-useanimation] svg path[fill='#000'] {
+    fill: currentColor !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-useanimation] * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ==========================================================================
+   HIGH-CONTRAST LIGHT & DARK THEME TOKENS
+   ========================================================================== */
+.theme-card {
+    background-color: #ffffff;
+    color: #0f172a; /* slate-900 */
+    border-color: #e2e8f0; /* slate-200 */
+}
+
+.theme-text {
+    color: #0f172a;
+}
+
+.theme-muted {
+    color: #475569; /* slate-600: strong contrast against white cards */
+}
+
+/* Interactive operations guide */
+.guide-bento-card {
+    background:
+        radial-gradient(135% 100% at 0% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.9) 100%),
+        #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.04),
+        0 20px 30px -10px rgba(99, 102, 241, 0.08),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 1);
+    border-radius: 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guide-bento-card:hover {
+    box-shadow:
+        0 8px 12px -4px rgba(0, 0, 0, 0.06),
+        0 24px 36px -12px rgba(99, 102, 241, 0.14),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 1);
+}
+
+.dark .guide-bento-card,
+html.dark .guide-bento-card,
+[data-theme="dark"] .guide-bento-card {
+    background:
+        radial-gradient(135% 100% at 0% 0%, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%),
+        #0f172a;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 10px 30px -5px rgba(0, 0, 0, 0.5),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.guide-view-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    max-width: 32rem;
+    margin-inline: auto;
+    padding: 0.25rem;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 0.9rem;
+    background: rgba(226, 232, 240, 0.46);
+}
+
+.guide-view-button {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid transparent;
+    border-radius: 0.7rem;
+    color: #475569;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.15;
+    transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.guide-view-button:hover {
+    color: #4338ca;
+}
+
+.guide-view-button:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}
+
+.guide-view-button.guide-view-active {
+    border-color: rgba(199, 210, 254, 0.9);
+    background: #ffffff;
+    color: #3730a3;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.guide-view-number {
+    color: #6366f1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6rem;
+}
+
+.dark .guide-view-switcher,
+html.dark .guide-view-switcher,
+[data-theme="dark"] .guide-view-switcher {
+    border-color: rgba(71, 85, 105, 0.7);
+    background: rgba(2, 6, 23, 0.55);
+}
+
+.dark .guide-view-button,
+html.dark .guide-view-button,
+[data-theme="dark"] .guide-view-button {
+    color: #cbd5e1;
+}
+
+.dark .guide-view-button:hover,
+html.dark .guide-view-button:hover,
+[data-theme="dark"] .guide-view-button:hover {
+    color: #c7d2fe;
+}
+
+.dark .guide-view-button.guide-view-active,
+html.dark .guide-view-button.guide-view-active,
+[data-theme="dark"] .guide-view-button.guide-view-active {
+    border-color: rgba(99, 102, 241, 0.35);
+    background: #1e293b;
+    color: #e0e7ff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.guide-flow-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.15rem 0 0.65rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.guide-flow-track {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    align-items: stretch;
+    gap: 0.65rem;
+}
+
+.guide-flow-node {
+    display: flex;
+    width: min(15rem, 72vw);
+    min-height: 9.5rem;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.9rem;
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    border-radius: 1rem;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.85));
+}
+
+.guide-flow-step {
+    margin: 0.65rem 0 0.25rem;
+    color: #6366f1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.guide-flow-arrow {
+    width: 2rem;
+    height: 1.25rem;
+    flex: 0 0 2rem;
+    align-self: center;
+    color: #818cf8;
+}
+
+.flow-line-h {
+    height: 2px;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+}
+
+.flow-line-v {
+    width: 2px;
+    background: linear-gradient(180deg, #6366f1, #a855f7);
+}
+
+.guide-decision-stem {
+    width: min(100%, 42rem);
+    margin: -0.15rem auto -0.15rem;
+    color: #818cf8;
+}
+
+.guide-decision-branch {
+    position: relative;
+}
+
+@media (max-width: 639px) {
+    .guide-decision-stem {
+        display: none;
+    }
+
+    .guide-decision-branches {
+        position: relative;
+        margin-left: 0.55rem;
+        padding-left: 0.85rem;
+        border-left: 2px solid #818cf8;
+    }
+
+    .guide-decision-branch::before {
+        position: absolute;
+        top: 1.5rem;
+        left: -0.9rem;
+        width: 0.8rem;
+        height: 2px;
+        background: linear-gradient(90deg, #6366f1, #a855f7);
+        content: "";
+    }
+}
+
+.dark .guide-flow-node,
+html.dark .guide-flow-node,
+[data-theme="dark"] .guide-flow-node {
+    border-color: rgba(71, 85, 105, 0.75);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.8));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-bento-card,
+    .guide-view-button {
+        transition: none;
+    }
+}
+
+/* Dark, Glass, and Bento Theme Overrides */
+.dark .theme-card,
+[data-theme="glass"] .theme-card,
+[data-theme="clay"] .theme-card,
+[data-theme="bento"] .theme-card {
+    background-color: rgba(15, 23, 42, 0.75);
+    color: #f8fafc;
+    border-color: rgba(51, 65, 85, 0.5);
+}
+
+.dark .theme-text,
+[data-theme="glass"] .theme-text {
+    color: #f8fafc;
+}
+
+.dark .theme-muted,
+[data-theme="glass"] .theme-muted {
+    color: #94a3b8;
+}
+
+/* ==========================================================================
+   UNIVERSAL SLEEK SCROLLBARS
+   ========================================================================== */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+html.dark *,
+[data-theme="dark"] *,
+[data-style="glass"] *,
+[data-style="clay"] *,
+[data-style="bento"] * {
+    scrollbar-color: rgba(129, 140, 248, 0.4) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.45);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+
+html.dark *::-webkit-scrollbar-thumb,
+[data-theme="dark"] *::-webkit-scrollbar-thumb,
+[data-style="glass"] *::-webkit-scrollbar-thumb,
+[data-style="clay"] *::-webkit-scrollbar-thumb,
+[data-style="bento"] *::-webkit-scrollbar-thumb {
+    background: rgba(129, 140, 248, 0.4);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.75);
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ==========================================================================
+   SCROLLBAR SUPPRESSION UTILITY (.scrollbar-none)
+   Hides horizontal scrollbars on navigation containers while preserving
+   smooth touch and mouse-wheel scrolling.
+   ========================================================================== */
+.scrollbar-none::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+.scrollbar-none {
+    -ms-overflow-style: none !important;  /* IE and Edge */
+    scrollbar-width: none !important;  /* Firefox */
+}
+
+/* Modern Ultra-Thin Sleek Scrollbar for tables and lists */
+.erp-table-scroll {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+    -webkit-overflow-scrolling: touch;
+}
+.erp-table-scroll > table {
+    width: max-content;
+    min-width: 100%;
+}
+.erp-table-scroll > table.erp-table-min-wide {
+    min-width: 1000px;
+}
+.erp-table-scroll::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+}
+.erp-table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.erp-table-scroll::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.3);
+    border-radius: 9999px;
+}
+.erp-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.6);
+}
+
+/* Keep fixed modal overlays and their content reachable on short viewports. */
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) {
+    overflow-y: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    overscroll-behavior-y: contain;
+}
+
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) {
+    box-sizing: border-box;
+    max-height: 90vh;
+    max-height: 90dvh;
+    max-width: 100%;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+}
+
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) > :first-child[class*="border-b"],
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) > form > :first-child[class*="border-b"] {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--erp-surface-solid, #ffffff);
+}
+
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) > :last-child[class*="border-t"],
+.fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) .flex.justify-end[class*="border-t"] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background-color: var(--erp-surface-solid, #ffffff);
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 640px) {
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) {
+        width: 100%;
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) .grid.grid-cols-2,
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) .grid.grid-cols-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) input:not([type="checkbox"]):not([type="radio"]),
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) select,
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) textarea {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) > :not([class*="absolute"]):not([class*="fixed"]) .flex.justify-end > button {
+        min-height: 2.75rem;
+        width: 100%;
+    }
+}
+
+@media (min-width: 640px) {
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) {
+        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+}
+
+@media (min-width: 768px) {
+    .fixed.inset-0.z-50:not([class*="overflow-hidden"]) {
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+    }
+}
+
+@media (max-width: 767px) {
+    form :is(input, select, textarea, button) {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    form .grid.grid-cols-3,
+    form .grid.grid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    form .grid.grid-cols-2,
+    form .grid.grid-cols-3,
+    form .grid.grid-cols-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Micro-interaction hover scale transformation */
+.scale-115 {
+    transform: scale(1.15);
+}
+.group:hover .group-hover\:scale-115 {
+    transform: scale(1.15);
+}
+
+/* Raised surfaces for operational bento panels and chart cards. */
+.erp-bento-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: rgba(148, 163, 184, 0.22);
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.82), transparent 58%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.9));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 10px 24px rgba(15, 23, 42, 0.07),
+        0 2px 5px rgba(15, 23, 42, 0.04);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.erp-bento-card::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), transparent 42%, rgba(99, 102, 241, 0.035));
+    content: "";
+    pointer-events: none;
+}
+
+.dark .erp-bento-card,
+[data-theme="dark"] .erp-bento-card,
+[data-style="glass"] .erp-bento-card,
+[data-style="bento"] .erp-bento-card {
+    border-color: rgba(148, 163, 184, 0.2);
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(148, 163, 184, 0.13), transparent 58%),
+        linear-gradient(145deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.08) inset,
+        0 14px 28px rgba(2, 6, 23, 0.28),
+        0 2px 6px rgba(2, 6, 23, 0.2);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .erp-bento-card:hover {
+        transform: perspective(900px) translateY(-2px) rotateX(0.35deg);
+        border-color: rgba(99, 102, 241, 0.38);
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.9) inset,
+            0 16px 32px rgba(15, 23, 42, 0.1),
+            0 4px 10px rgba(79, 70, 229, 0.08);
+    }
+}
+
+.erp-chart-shell {
+    min-width: 0;
+    width: 100%;
+}
+
+.erp-chart-shell .apexcharts-canvas,
+.erp-chart-shell svg {
+    max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .erp-bento-card {
+        transition: none;
+    }
+}

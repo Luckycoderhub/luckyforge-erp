@@ -1,0 +1,49 @@
+name: Container smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  railway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build production image
+        run: docker build -t luckyforge .
+      - name: Start an isolated MySQL instance and verify the web service
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create smoke
+          export MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+          export MYSQL_PASSWORD=$(openssl rand -hex 24)
+          docker run -d --name mysql --network smoke -e MYSQL_DATABASE=erp -e MYSQL_USER=erp \
+            -e MYSQL_ROOT_PASSWORD -e MYSQL_PASSWORD mysql:8.4
+          for i in {1..60}; do
+            if docker exec mysql mysqladmin ping -h 127.0.0.1 --silent; then break; fi
+            sleep 2
+          done
+          export APP_KEY="base64:$(openssl rand -base64 32)"
+          export DB_PASSWORD="$MYSQL_PASSWORD"
+          docker run -d --name web --network smoke -p 127.0.0.1:8080:8080 \
+            -e PORT=8080 -e APP_KEY -e APP_URL=http://localhost:8080 -e LOG_CHANNEL=stderr \
+            -e DB_CONNECTION=mysql -e DB_HOST=mysql -e DB_DATABASE=erp -e DB_USERNAME=erp -e DB_PASSWORD \
+            -v uploads:/var/www/html/storage/app luckyforge
+          for i in {1..60}; do
+            if curl -fsS http://localhost:8080/up >/dev/null; then break; fi
+            if [[ $(docker inspect -f '{{.State.Running}}' web) != true ]]; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/up >/dev/null
+          curl -fsS http://localhost:8080/login > "$RUNNER_TEMP/login"
+          grep -q 'LuckyForge ERP' "$RUNNER_TEMP/login"
+          if grep -q 'quickLogin' "$RUNNER_TEMP/login"; then exit 1; fi
+          docker exec web php artisan migrate:status
+      - name: Inspect failure
+        if: failure()
+        run: docker logs web || true

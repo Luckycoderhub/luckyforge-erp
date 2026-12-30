@@ -1,0 +1,16 @@
+.git
+.env*
+*.zip
+*.sqlite*
+*.sql*
+*.pem
+*.key
+vendor
+node_modules
+public/build
+public/storage
+public/hot
+storage/**
+bootstrap/cache/*
+docs
+tests

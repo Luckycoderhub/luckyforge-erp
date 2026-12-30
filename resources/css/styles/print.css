@@ -1,0 +1,100 @@
+/* ==========================================================================
+   DYNAMIC DESIGN STYLES ENGINE — PRINT SAFETY NEUTRALIZATION
+   Ensures that paper/PDF prints never inherit glass, blur, dark mode, or 3D shadows
+   ========================================================================== */
+
+@media print {
+    .no-print,
+    [data-print-hide],
+    [data-export-exclude] {
+        display: none !important;
+    }
+
+    .erp-table-scroll,
+    .overflow-x-auto {
+        overflow: visible !important;
+    }
+
+    table {
+        width: 100% !important;
+        min-width: 0 !important;
+        page-break-inside: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr,
+    img {
+        page-break-inside: avoid;
+    }
+
+    html[data-style],
+    html[data-style] body,
+    [data-style] {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        filter: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html[data-style] body::before,
+    html[data-style] body::after {
+        display: none !important;
+    }
+
+    html[data-style] .theme-card,
+    html[data-style] .rm-card,
+    html[data-style] table,
+    html[data-style] th,
+    html[data-style] td {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+    }
+
+    html[data-style] #app-sidebar,
+    html[data-style] #erp-sidebar,
+    html[data-style] .theme-header,
+    html[data-style] nav,
+    html[data-style] .no-print,
+    html[data-style] .rm-tools,
+    html[data-style] [data-print-hide] {
+        display: none !important;
+    }
+
+    html[data-style] #main-content {
+        padding-left: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    html[data-style] #main-content-wrapper {
+        padding-left: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    html[data-style] .erp-table-scroll,
+    html[data-style] .overflow-x-auto {
+        overflow: visible !important;
+    }
+
+    html[data-style] table {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    html[data-style] [data-export-exclude] {
+        display: none !important;
+    }
+}
