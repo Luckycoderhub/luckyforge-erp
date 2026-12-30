@@ -48,3 +48,17 @@ document.querySelector('.choose')?.addEventListener('change', event => {
         button.closest('article').hidden = !!event.target.value && button.dataset.role !== event.target.value;
     });
 });
+
+const switcher = document.querySelector('.switch');
+if (switcher) {
+    document.addEventListener('click', event => {
+        if (!switcher.contains(event.target)) switcher.open = false;
+    });
+    switcher.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            switcher.open = false;
+            switcher.querySelector('summary').focus();
+        }
+    });
+}
+document.querySelector('nav [aria-current]')?.scrollIntoView({block: 'nearest', inline: 'nearest'});

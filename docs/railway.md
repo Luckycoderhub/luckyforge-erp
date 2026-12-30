@@ -38,7 +38,9 @@ See Railway's [config reference](https://docs.railway.com/config-as-code/referen
 
 ## Enable the recruiter demo
 
-The web service can host a small, read-only SQLite demo using its existing PHP runtime. It requires no extra service. The default deployment leaves both demo switches off. The normal login stays available without a demo database.
+The web service can host a small, read-only SQLite demo using its existing PHP runtime. It requires no extra service. The published Railway portfolio service defaults both demo switches on only when RAILWAY_ENVIRONMENT_NAME is production and RAILWAY_PUBLIC_DOMAIN is luckyforge-erp-production.up.railway.app. Explicit flags take precedence. Other deployments default both switches off. Startup clears cached Laravel configuration and logs only the effective demo flags and cache status. If setup or read-only checks fail, the demo stays unavailable. The normal login stays available without a demo database.
+
+To activate the demo manually or on a different domain, follow these steps.
 
 1. In the existing Railway project, select the production **LuckyForge ERP web service**. Leave MySQL, the storage volume, `APP_KEY`, and all other variables unchanged. Add these three variables and deploy the changes.
 
@@ -59,7 +61,7 @@ cd /var/www/html
 su -s /bin/sh www-data -c 'php artisan luckyforge:demo-setup'
 ```
 
-3. Set `DEMO_LOGIN_ENABLED=true` and deploy again. The new container builds its own demo file automatically. Confirm `/up` returns 200 and `/login` displays **Interactive Demo**. Select a role, check its fictional dashboard, switch roles, and exit. Confirm a staff login still follows the normal OTP policy.
+3. Set `DEMO_LOGIN_ENABLED=true` and deploy again. The new container builds its own demo file automatically. Confirm the log shows `Demo mode=1 login=1 read_only=1 config_cached=0`, [the public landing page](https://luckyforge-erp-production.up.railway.app/demo) opens the protected demo via POST, `/up` returns 200 and `/login` displays **Interactive Demo**. Select a role, check its fictional dashboard, switch roles, and exit. Confirm a staff login still follows the normal OTP policy.
 
 4. To disable public access, set `DEMO_LOGIN_ENABLED=false` and redeploy. Existing demo sessions lose workspace access on their next request. Set `DEMO_MODE=false` as well to skip initialization. Leave `DEMO_READ_ONLY=true`. Turning it off disables the demo.
 

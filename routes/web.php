@@ -59,6 +59,7 @@ Route::post('/debug-live-mail', [DemoLeadController::class, 'debugLiveMail'])
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+Route::get('/demo', [\App\Http\Controllers\PreviewController::class, 'landing'])->name('preview.landing');
 Route::prefix('preview')->name('preview.')->controller(\App\Http\Controllers\PreviewController::class)->group(function () {
     Route::post('enter', 'enter')->middleware('throttle:20,1,preview-enter:')->name('enter');
     Route::post('switch', 'switchRole')->middleware('throttle:30,1,preview-switch:')->name('switch');

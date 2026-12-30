@@ -13,6 +13,17 @@ class PreviewController extends Controller
 {
     public function __construct(private DemoWorkspace $workspace) {}
 
+    public function landing(Request $request): View|RedirectResponse
+    {
+        if ($request->user()) {
+            return redirect()->route('dashboard');
+        }
+
+        $profiles = $this->workspace->open() ? DemoCatalog::profiles() : [];
+
+        return view('preview.landing', compact('profiles'));
+    }
+
     public function enter(Request $request): RedirectResponse
     {
         $handle = $request->input('role');

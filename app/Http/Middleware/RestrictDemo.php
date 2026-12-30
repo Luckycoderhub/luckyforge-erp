@@ -26,7 +26,7 @@ class RestrictDemo
 
             return response('Demo unavailable.', 403);
         }
-        if ($request->routeIs('login', 'dashboard')) {
+        if ($request->routeIs('login', 'dashboard', 'preview.landing')) {
             return redirect()->route('preview.show');
         }
         if (!$request->routeIs('preview.show', 'preview.switch')) {

@@ -19,7 +19,10 @@
             <p>Sign in to your workspace.</p>
             @if(session('success'))<p role="status">{{ session('success') }}</p>@endif
             @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
-            @if($profiles)<a class="jump" href="#explore-heading">Explore demo roles ↓</a>@endif
+            @if(isset($profiles['admin']))
+                @include('preview.enter')
+                <div class="divider">Staff sign-in</div>
+            @endif
             <form method="post" id="login-form" action="{{ route('login.submit') }}">
                 @csrf
                 <label for="login-email">Email address</label>

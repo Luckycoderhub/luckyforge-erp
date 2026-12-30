@@ -54,6 +54,26 @@ class PreviewTest extends TestCase
         }
     }
 
+    public function test_public_landing_shares_restricted_login_without_staff_verification(): void
+    {
+        $this->get('/demo')->assertOk()->assertDontSee('Explore Live Demo');
+        app(DemoWorkspace::class)->setup();
+        CompanySetting::getSettings()->update(['demo_gate_enabled' => true]);
+        foreach (['/demo', '/login'] as $page) {
+            $this->get($page)->assertOk()->assertSee('Explore Live Demo')
+                ->assertSee(route('preview.enter'))->assertSee('name="role" value="admin"', false);
+        }
+        $this->post('/preview/enter', ['role' => 'admin'])->assertRedirect('/preview/workspace');
+        $this->assertGuest();
+        $this->get('/demo')->assertRedirect('/preview/workspace');
+        $this->get('/preview/workspace')->assertOk()->assertSee('Status mix')->assertSee('Switch Role');
+        $this->get('/admin/users')->assertForbidden();
+        $this->post('/preview/exit')->assertSessionMissing('preview_handle');
+        config(['demo.login' => false]);
+        $this->get('/demo')->assertDontSee('Explore Live Demo');
+        $this->get('/login')->assertRedirect(route('demo.register'));
+    }
+
     public function test_demo_never_authorizes_staff_actions_or_real_data(): void
     {
         app(DemoWorkspace::class)->setup();

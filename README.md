@@ -2,6 +2,10 @@
 
 # LuckyForge ERP
 
+[![Explore Live Demo](docs/live-demo.svg)](https://luckyforge-erp-production.up.railway.app/demo)
+
+**No registration or password required.** Explore 13 read-only reports and switch between 11 roles using fictional data.
+
 **Lucky Manker** · PHP 8.2+ · Laravel 12 · Blade · Alpine.js · Tailwind CSS 4 · Vite
 
 LuckyForge ERP connects the records behind a manufacturing business. A planner can inspect the cost of a cabinet, release a work order, track material consumption, and follow a customer order through dispatch and payment.
@@ -38,11 +42,22 @@ The sales order brings allocated stock, service charges, dispatch records and in
 
 ## Interactive demo
 
-[Open the LuckyForge ERP login](https://luckyforge-erp-production.up.railway.app/login) · [Enable the isolated demo on Railway](docs/railway.md#enable-the-recruiter-demo)
+1. Open [the demo](https://luckyforge-erp-production.up.railway.app/demo) and choose **Explore Live Demo**. You enter as Admin Demo, a restricted overview of Violet Works, a fictional manufacturer in Pune and Nashik.
+2. Compare work orders by output and status. Open **Sales orders**, search for Indigo Loom Systems, then find SO-01 in **Invoices** to check payment status.
+3. Open **Switch Role** and select HR Manager to see attendance. Choose **Exit Demo** to clear the session and return to staff sign-in.
 
-The role picker appears only after the operator enables demo login and the isolated data passes verification. Select a card to enter, or expand **Credentials** to copy its public email and password. Use **Switch Role** to compare workspaces and **Exit Demo** to end the session.
+[![Admin Demo dashboard with production charts and register](docs/demo-workspace.png)](https://luckyforge-erp-production.up.railway.app/demo)
 
-The demo uses fictional records from Violet Works, a manufacturer in Pune and Nashik. Start in Production Manager to review batches, follow a cabinet order under Sales Manager, then open Invoices to see settlement status. All demo views are read-only. The public password is `Demo@123` for the accounts below. It grants no staff access.
+| Demo landing page | Staff login and role picker |
+| --- | --- |
+| [![One-click entry](docs/demo-landing.png)](https://luckyforge-erp-production.up.railway.app/demo) | [![Role cards](docs/demo-login.png)](https://luckyforge-erp-production.up.railway.app/login) |
+
+These screenshots show the running application in Chrome with isolated demo fixtures. [Deployment and activation guide](docs/railway.md#enable-the-recruiter-demo).
+
+<details>
+<summary>Optional manual demo accounts</summary>
+
+The demo-only password is `Demo@123`. The one-click buttons require no credentials.
 
 | Demo profile | Email | First view |
 | --- | --- | --- |
@@ -57,6 +72,8 @@ The demo uses fictional records from Violet Works, a manufacturer in Pune and Na
 | Quality Inspector | quality@demo.example | Warranty claims |
 | Sales Representative | rep@demo.example | Sales pipeline |
 | Security Guard | security@demo.example | Gate passes |
+
+</details>
 
 The preview has its own SQLite accounts and reporting tables. It uses the application's role definitions to limit the available reports. Admin Demo is a separate overview identity. Staff administration, account changes, exports, messages and transactions are unavailable.
 

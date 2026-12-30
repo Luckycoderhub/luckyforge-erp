@@ -95,11 +95,15 @@ jobs:
           docker run -d --name preview --network smoke -p "127.0.0.1:$PORT:$PORT" \
             -e PORT -e APP_KEY -e APP_URL="$base" -e LOG_CHANNEL=stderr \
             -e DB_CONNECTION=mysql -e DB_HOST=mysql -e DB_DATABASE=erp -e DB_USERNAME=erp -e DB_PASSWORD \
-            -e DEMO_MODE=true -e DEMO_LOGIN_ENABLED=true -e DEMO_READ_ONLY=true luckyforge
+            -e RAILWAY_PUBLIC_DOMAIN=luckyforge-erp-production.up.railway.app -e RAILWAY_ENVIRONMENT_NAME=production luckyforge
           curl --retry 30 --retry-delay 2 --retry-all-errors -fsS "$base/up" -o /dev/null
+          docker logs preview 2>&1 | grep 'Demo mode=1 login=1 read_only=1 config_cached=0'
           docker exec --user www-data preview php artisan luckyforge:demo-setup
+          curl -fsS "$base/demo" | grep 'Explore Live Demo'
+          docker exec -e DEMO_MODE=false --user www-data preview php artisan luckyforge:demo-setup --if-enabled | grep 'Demo mode=0'
           jar="$RUNNER_TEMP/cookies"
           curl -fsS -c "$jar" "$base/login" > "$RUNNER_TEMP/roles"
+          grep -q 'Explore Live Demo' "$RUNNER_TEMP/roles"
           grep -q 'Interactive Demo' "$RUNNER_TEMP/roles"
           token=$(sed -n 's/.*name="csrf-token" content="\([^"]*\)".*/\1/p' "$RUNNER_TEMP/roles")
           test -n "$token"
